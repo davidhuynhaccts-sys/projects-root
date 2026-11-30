@@ -246,3 +246,12 @@
 .ci .ci-space-inspect{justify-content:center;text-align:center}
 .ci .ci-space-inspect .ci-eyebrow{justify-content:center}
 @media(max-width:679px){.ci button.ci-text-action{font-size:17px}.ci .ci-path-heading{margin:25px auto 18px}.ci .ci-first-reflection-film{margin:6px auto 0}.ci .ci-path-actions{gap:9px}}
+
+/* Guided introduction age: the same typographic treatment as A Life in Cinema. */
+.ci .ci-context-body .ci-intro-age{margin:24px 0 28px;text-align:left}
+.ci .ci-context-body .ci-intro-age .ci-timeline-age-line{display:inline-flex;flex-direction:row;align-items:baseline;gap:14px}
+.ci .ci-context-body .ci-intro-age .ci-timeline-age-line label{font:400 clamp(19px,3vw,25px)/1.2 Georgia,serif;color:#bcb0cb;letter-spacing:0;text-transform:none;margin:0;padding:0}
+.ci .ci-context-body .ci-intro-age .ci-timeline-age-line input{box-sizing:content-box;width:3ch;max-width:100%;min-width:0;padding:0 2px 4px;margin:0;border:0;border-bottom:1px solid #9c87bd;border-radius:0;background:transparent;box-shadow:none;font:400 clamp(42px,7vw,64px)/1.1 Georgia,serif;color:#e5d6f3;text-align:left;letter-spacing:0}
+.ci .ci-context-body .ci-intro-age input::placeholder{color:#786a8e;opacity:1}
+.ci .ci-context-body .ci-intro-age input:focus{outline:0;border-bottom-color:#e5d6f3}
+@media(max-width:679px){.ci .ci-context-body .ci-intro-age .ci-timeline-age-line input{font-size:48px}}
