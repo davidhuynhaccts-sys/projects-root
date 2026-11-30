@@ -231,3 +231,18 @@
 .ci .ci-lived-context{margin:12px auto 0}
 .ci .ci-lived-question{color:#c3b3d2;font-size:clamp(16px,2vw,20px);text-decoration:underline;text-decoration-color:#6e607f;text-decoration-thickness:1px;text-underline-offset:4px}
 @media(max-width:679px){.ci .ci-timeline-age{margin:27px 0 0}.ci .ci-timeline-age-trigger,.ci .ci-timeline-age-line{gap:10px}.ci .ci-timeline-age-line input,.ci .ci-timeline-age-trigger strong{font-size:48px}.ci .ci-lived-question{font-size:16px}}
+
+/* Cinematic interaction: action text instead of button chrome outside the prologue/introduction. */
+.ci button.ci-text-action{display:inline-flex;align-items:center;justify-content:center;gap:0;min-width:0;min-height:44px;width:auto;max-width:100%;margin:0;padding:9px 3px;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--path,#d4c3e8);font-family:Georgia,serif;font-weight:400;font-size:clamp(17px,2vw,21px);font-style:italic;line-height:1.4;text-align:center;letter-spacing:0;text-transform:none;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);text-underline-offset:5px;white-space:normal;cursor:pointer}
+.ci button.ci-text-action:hover,.ci button.ci-text-action:focus-visible{background:transparent;box-shadow:none;color:#f4edf8;text-decoration-color:currentColor}
+.ci button.ci-text-action:disabled{opacity:.45;cursor:default;text-decoration:none}
+.ci .ci-path-actions{gap:12px;margin:8px 0 14px}
+.ci .ci-path-quiet{border-top:0;padding-top:4px}
+.ci .ci-first-reflection-film{margin:8px auto 4px}
+.ci .ci-path-previous{margin:0 auto;text-align:center;max-width:640px}
+.ci .ci-path-previous p{margin:8px 0}
+.ci .ci-entry .ci-text-action{margin:8px 12px 8px 0}
+.ci .ci-cinema-personal .ci-text-action{font-size:15px}
+.ci .ci-space-inspect{justify-content:center;text-align:center}
+.ci .ci-space-inspect .ci-eyebrow{justify-content:center}
+@media(max-width:679px){.ci button.ci-text-action{font-size:17px}.ci .ci-path-heading{margin:25px auto 18px}.ci .ci-first-reflection-film{margin:6px auto 0}.ci .ci-path-actions{gap:9px}}
