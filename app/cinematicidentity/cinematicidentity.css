@@ -255,3 +255,11 @@
 .ci .ci-context-body .ci-intro-age input::placeholder{color:#786a8e;opacity:1}
 .ci .ci-context-body .ci-intro-age input:focus{outline:0;border-bottom-color:#e5d6f3}
 @media(max-width:679px){.ci .ci-context-body .ci-intro-age .ci-timeline-age-line input{font-size:48px}}
+
+/* The closing scene is a pause, not a task or an interpretation. */
+.ci .ci-path-ending{min-height:56svh;display:flex;flex-direction:column;justify-content:center;align-items:center;max-width:880px;margin:auto;padding:32px 8px 48px;text-align:center}
+.ci .ci-path-ending .ci-path-heading{margin:0 auto 26px}
+.ci .ci-path-ending .ci-path-heading h1{font:italic 400 clamp(34px,5vw,64px)/1.18 Georgia,serif;letter-spacing:-.035em;color:#e5d9ed}
+.ci .ci-path-ending .ci-path-heading p{max-width:520px;font:400 clamp(17px,2vw,21px)/1.65 Georgia,serif;color:#bcb0cb}
+.ci .ci-path-ending-actions{display:flex;align-items:center;justify-content:center;gap:4px}
+@media(max-width:679px){.ci .ci-path-ending{min-height:55svh;padding:26px 0 40px}}
