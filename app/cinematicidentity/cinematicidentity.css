@@ -263,3 +263,7 @@
 .ci .ci-path-ending .ci-path-heading p{max-width:520px;font:400 clamp(17px,2vw,21px)/1.65 Georgia,serif;color:#bcb0cb}
 .ci .ci-path-ending-actions{display:flex;align-items:center;justify-content:center;gap:4px}
 @media(max-width:679px){.ci .ci-path-ending{min-height:55svh;padding:26px 0 40px}}
+
+/* A quiet acknowledgement of the saved fragment and the future conversational experience. */
+.ci .ci-path-recorded .ci-path-heading h1{font-style:normal;font-size:clamp(32px,4.5vw,54px)}
+.ci .ci-path-recorded .ci-path-heading p{max-width:600px;font-size:clamp(16px,1.7vw,19px);margin:18px auto;line-height:1.75}
