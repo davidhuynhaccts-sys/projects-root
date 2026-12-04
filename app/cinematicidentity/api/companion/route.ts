@@ -15,7 +15,7 @@ const digest=(v:string)=>createHash("sha256").update(v).digest();
 const text=(v:unknown,n:number)=>typeof v==="string"?v.slice(0,n):"";
 const hits=new Map<string,{count:number,until:number}>();
 function limited(key:string,max:number,window:number){
- const now=Date.now();for(const [k,v] of hits)if(v.until<=now)hits.delete(k);
+ const now=Date.now();hits.forEach((v,k)=>{if(v.until<=now)hits.delete(k)});
  const v=hits.get(key);if(v){if(v.count>=max)return true;v.count++;return false}
  if(hits.size>=2000)return true;
  hits.set(key,{count:1,until:now+window});return false;
