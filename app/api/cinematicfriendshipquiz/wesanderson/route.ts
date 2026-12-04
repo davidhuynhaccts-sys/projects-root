@@ -66,7 +66,7 @@ export async function POST(req:NextRequest){
       }
       // Atomically verify ownership and change state, or delete the entire challenge
       // and its response records. Older challenges without a closed key remain open.
-      const outcome=await redis.eval<number>(
+      const outcome=await redis.eval<string[], number>(
         `local raw=redis.call('GET',KEYS[1])
         if not raw then return 0 end
         local c=cjson.decode(raw)
@@ -98,7 +98,7 @@ export async function POST(req:NextRequest){
       const legacy=createHash("sha256").update("cfq-reuse-v1:"+raw+":"+body.code).digest("hex").slice(0,32);
       const fresh=randomBytes(16).toString("hex");
       const c:Challenge={...ballot,date:new Date().toISOString(),code:fresh,owner,version:VERSION};
-      const code=await redis.eval<string>(
+      const code=await redis.eval<string[], string>(
         `if redis.call('EXISTS',KEYS[1])==0 or redis.call('HEXISTS',KEYS[2],ARGV[1])==0 then return '' end
         local old=redis.call('HGET',KEYS[3],ARGV[2]) or ARGV[3]
         local raw=redis.call('GET',ARGV[4]..old)
@@ -129,7 +129,7 @@ export async function POST(req:NextRequest){
     if(c.owner===owner)return reply({error:"This is your own invitation. Share it with someone else."},409);
     const rk=key("responses:"+c.code);
     // Serialize submission with close/delete so stale open tabs cannot submit.
-    const outcome=await redis.eval<number>(
+    const outcome=await redis.eval<string[], number>(
       `local raw=redis.call('GET',KEYS[1])
       if not raw then return 0 end
       if redis.call('EXISTS',KEYS[2])==1 then return -1 end
