@@ -97,6 +97,15 @@ export default function WesAnderson(){
       call(key,{action:"dashboard"}).then(j=>setItems(j.items||[])).catch(()=>{});
     }catch(e){setError((e as Error).message)}finally{setBusy(false)}
   }
+  async function reuseRanking(code:string){
+    if(busy)return;setBusy(true);setError("");setNotice("");
+    try{
+      const j=await call(key,{action:"reuse",code});
+      setCreated(j.code);setInvite("");setHost("");setView("created");
+      history.replaceState(null,"",PATH);
+      call(key,{action:"dashboard"}).then(j=>setItems(j.items||[])).catch(()=>{});
+    }catch(e){setError((e as Error).message)}finally{setBusy(false)}
+  }
   const link=(code:string)=>origin+PATH+"?join="+code;
   async function copy(value:string,label:string){try{await navigator.clipboard.writeText(value);setNotice(label)}catch{setNotice("Select and copy the link manually.")}}
   async function share(code:string){
@@ -125,11 +134,12 @@ export default function WesAnderson(){
         <button className="primary" disabled={!ready||busy} onClick={submit}>{busy?"Submitting…":invite?"Reveal our friendship":"Submit & get invitation"} <span>→</span></button>
       </section>}
       {view==="created"&&<section className="hero"><div className="overline">YOUR BALLOT IS SEALED</div><h1>Friendship on the line.</h1><p>Your rankings are private until each friend submits theirs. Send the same link to as many friends as you want.</p><input className="link" readOnly value={link(created)} onFocus={e=>e.target.select()}/><button className="primary" onClick={()=>share(created)}>Share invitation <span>↗</span></button><button className="subtle" onClick={()=>copy(link(created),"Invitation copied.")}>Copy link</button><button className="subtle" onClick={dashboard}>See my quizzes</button></section>}
-      {view==="result"&&match&&<><Match data={match}/><button className="primary" onClick={reset}>Start your own quiz <span>→</span></button><button className="subtle" onClick={dashboard}>My quizzes</button></>}
+      {view==="result"&&match&&<><Match data={match}/><section className="archive"><h2>Now challenge your friends.</h2><p>Your ranking is already saved. Create your own invitation using the exact same answers, and share it with as many people as you like.</p><button className="primary" disabled={busy} onClick={()=>reuseRanking(invite)}>{busy?"Creating invitation…":"Create my invitation"} <span>→</span></button><button className="subtle" disabled={busy} onClick={reset}>Start a new ranking instead</button><button className="subtle" disabled={busy} onClick={dashboard}>My quizzes</button></section></>}
       {view==="dashboard"&&<section><div className="overline">THE FRIENDSHIP ARCHIVE</div><h1>My quizzes.</h1><p>Your invitations and the friendships they have tested.</p><div className="actions"><button className="primary" onClick={reset}>New quiz +</button><button className="subtle" disabled={busy} onClick={dashboard}>{busy?"Refreshing…":"Refresh"}</button></div>
         {items.length===0&&!busy&&<div className="empty">No quizzes yet. Your friendships are safe for now.</div>}
         {[...items].sort((a,b)=>b.host.date.localeCompare(a.host.date)).map(item=><article key={item.role+item.code} className="archive"><div className="overline">{item.role==="host"?"YOUR CHALLENGE":"FRIEND'S CHALLENGE"} · {new Date(item.host.date).toLocaleDateString()}</div><h2>{item.role==="host"?item.host.name+"'s Wes Anderson quiz":item.host.name+"'s invitation"}</h2><p>{item.results.length} {item.results.length===1?"comparison":"comparisons"}</p>
           {item.role==="host"&&<><div className="actions"><button className="subtle" onClick={()=>share(item.code)}>Share again ↗</button><button className="subtle" onClick={()=>copy(link(item.code),"Invitation copied.")}>Copy link</button></div><details><summary>My submitted ranking</summary><ol>{item.host.ranking.map(id=><li key={id}>{film(id)?.[1]}</li>)}</ol></details></>}
+          {item.role==="friend"&&<button className="subtle" disabled={busy} onClick={()=>reuseRanking(item.code)}>Create my invitation from these answers ↗</button>}
           {item.results.map((r,i)=><details key={i}><summary>{item.role==="host"?r.friend.name:r.host.name} · {r.comparison.affinity===null?"Not scored":r.comparison.affinity+"% affinity"} <b className={(r.comparison.points??0)>0?"positive":(r.comparison.points??0)<0?"negative":""}>{points(r.comparison.points)}</b></summary><Match data={r}/></details>)}
           {!item.results.length&&<p className="muted">Waiting for friends to submit.</p>}
         </article>)}

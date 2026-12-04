@@ -52,6 +52,21 @@ export async function POST(req:NextRequest){
       }));
       return reply({items:items.filter(Boolean)});
     }
+    if(body.action==="reuse"){
+      if(!codeOk(body.code))return reply({error:"Invalid original invitation."},400);
+      const source=await redis.get<Challenge>(key("challenge:"+body.code));
+      if(!source||source.version!==VERSION)return reply({error:"Original invitation not found."},404);
+      const ballot=await redis.hget<Ballot>(key("responses:"+body.code),owner);
+      if(!ballot||!validRanking(ballot.ranking))return reply({error:"Complete this quiz before creating your own invitation."},403);
+      // One reusable invitation per submitted response. Only its author can create it.
+      const code=createHash("sha256").update("cfq-reuse-v1:"+raw+":"+body.code).digest("hex").slice(0,32);
+      const c:Challenge={...ballot,date:new Date().toISOString(),code,owner,version:VERSION};
+      await redis.set(key("challenge:"+code),c,{nx:true});
+      const saved=await redis.get<Challenge>(key("challenge:"+code));
+      if(!saved||saved.owner!==owner)throw new Error("Unable to create invitation");
+      await redis.hset(history,{["host:"+code]:{code,role:"host"}});
+      return reply({code});
+    }
     if(!["create","respond"].includes(body.action))return reply({error:"Unknown action."},400);
     if(!nameOk(body.name)||!validRanking(body.ranking))return reply({error:"Enter your name and rank at least four distinct films."},400);
     const ballot:Ballot={name:body.name.trim(),ranking:body.ranking,date:new Date().toISOString()};
