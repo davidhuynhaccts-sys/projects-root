@@ -5,7 +5,7 @@ const PATH="/cinematicfriendshipquiz/wesanderson";
 const API="/api"+PATH;
 const KEY="cfq-private-browser-key-v1";
 type Result={host:Ballot;friend:Ballot;comparison:Comparison};
-type Item={role:"host"|"friend";code:string;host:Ballot;results:Result[]};
+type Item={role:"host"|"friend";code:string;closed?:boolean;host:Ballot;results:Result[]};
 const film=(id:string)=>FILMS.find(f=>f[0]===id);
 const points=(n:number|null)=>n===null?"Not scored":(n>0?"+":"")+n.toFixed(n%1===0?0:1);
 function newKey(){return Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,"0")).join("")}
@@ -48,6 +48,7 @@ export default function WesAnderson(){
   const [created,setCreated]=useState("");
   const [match,setMatch]=useState<Result|null>(null);
   const [busy,setBusy]=useState(false);
+  const [management,setManagement]=useState<{code:string;action:"delete"|"remove"}|null>(null);
   const [error,setError]=useState("");
   const [notice,setNotice]=useState("");
   const [origin,setOrigin]=useState("");
@@ -104,6 +105,16 @@ export default function WesAnderson(){
       call(key,{action:"dashboard"}).then(j=>setItems(j.items||[])).catch(()=>{});
     }catch(e){setError((e as Error).message)}finally{setBusy(false)}
   }
+  async function manageDossier(code:string,action:"close"|"reopen"|"delete"|"remove"){
+    if(busy)return;setBusy(true);setError("");setNotice("");
+    try{
+      await call(key,{action,code});
+      setManagement(null);
+      setItems(prev=>action==="delete"||action==="remove"?prev.filter(i=>i.code!==code):prev.map(i=>i.code===code?{...i,closed:action==="close"}:i));
+      setNotice(action==="delete"?"The examination has been permanently erased.":action==="remove"?"The dossier has been removed from your private archive.":action==="close"?"The examination is closed. Existing findings remain intact.":"The examination has reopened. The original invitation is valid again.");
+      const j=await call(key,{action:"dashboard"});setItems(j.items||[]);
+    }catch(e){setError((e as Error).message)}finally{setBusy(false)}
+  }
   async function reuseRanking(code:string){
     if(busy)return;setBusy(true);setError("");setNotice("");
     try{
@@ -142,11 +153,15 @@ export default function WesAnderson(){
       {view==="result"&&match&&<><Match data={match}/><section className="archive epilogue"><Chapter number="EPILOGUE" title="The Continuation of Social Relations"/><h2>Now conduct your own examination.</h2><p>Your ranking has already been recorded and may now be used to invite others, sparing you the indignity of repeating yourself.</p><button className="primary" disabled={busy} onClick={()=>reuseRanking(invite)}>{busy?"Preparing the Dispatch…":"Create My Invitation"} <span>→</span></button><button className="subtle" disabled={busy} onClick={reset}>Commence a New Examination Instead</button><button className="subtle" disabled={busy} onClick={dashboard}>Visit the Archive</button></section></>}
       {view==="dashboard"&&<section><div className="stage-heading"><Chapter number="APPENDIX" title="The Permanent Record"/><Crest/><h1>The Archive of Interpersonal Affairs</h1><p>A private collection of invitations, completed examinations, and their occasionally regrettable findings.</p></div><div className="actions"><button className="primary" onClick={reset}>New Examination +</button><button className="subtle" disabled={busy} onClick={dashboard}>{busy?"Consulting the Records…":"Update the Record"}</button></div>
         {items.length===0&&!busy&&<div className="empty">No dossiers have yet been filed. Your friendships remain, for the time being, unexamined.</div>}
-        {[...items].sort((a,b)=>b.host.date.localeCompare(a.host.date)).map(item=><article key={item.role+item.code} className="archive"><div className="overline">{item.role==="host"?"YOUR CHALLENGE":"FRIEND'S CHALLENGE"} · {new Date(item.host.date).toLocaleDateString()}</div><h2>{item.role==="host"?item.host.name+"'s Wes Anderson quiz":item.host.name+"'s invitation"}</h2><p>{item.results.length} {item.results.length===1?"comparison":"comparisons"}</p>
-          {item.role==="host"&&<><div className="actions"><button className="subtle" onClick={()=>share(item.code)}>Dispatch Again ↗</button><button className="subtle" onClick={()=>copy(link(item.code),"Invitation copied.")}>Copy Official Link</button></div><details><summary>Inspect My Sealed Ballot</summary><ol>{item.host.ranking.map(id=><li key={id}>{film(id)?.[1]}</li>)}</ol></details></>}
+        {[...items].sort((a,b)=>b.host.date.localeCompare(a.host.date)).map(item=><article key={item.role+item.code} className="archive"><div className="overline">{item.role==="host"?"YOUR CHALLENGE":"FRIEND'S CHALLENGE"} · {new Date(item.host.date).toLocaleDateString()}</div><h2>{item.role==="host"?item.host.name+"'s Wes Anderson quiz":item.host.name+"'s invitation"}</h2><p>{item.results.length} {item.results.length===1?"comparison":"comparisons"}</p>{item.role==="host"&&<div className={"dossier-status "+(item.closed?"is-closed":"is-open")}>{item.closed?"CLOSED TO FURTHER SUBMISSIONS":"ACCEPTING SUBMISSIONS"}</div>}
+          {item.role==="host"&&<><div className="actions"><button className="subtle" disabled={busy||item.closed} onClick={()=>share(item.code)}>Dispatch Again ↗</button><button className="subtle" disabled={busy||item.closed} onClick={()=>copy(link(item.code),"Invitation copied.")}>Copy Official Link</button></div><details><summary>Inspect My Sealed Ballot</summary><ol>{item.host.ranking.map(id=><li key={id}>{film(id)?.[1]}</li>)}</ol></details></>}
           {item.role==="friend"&&<button className="subtle" disabled={busy} onClick={()=>reuseRanking(item.code)}>Create My Invitation From These Answers ↗</button>}
           {item.results.map((r,i)=><details key={i}><summary>{item.role==="host"?r.friend.name:r.host.name} · {r.comparison.affinity===null?"Not scored":r.comparison.affinity+"% affinity"} <b className={(r.comparison.points??0)>0?"positive":(r.comparison.points??0)<0?"negative":""}>{points(r.comparison.points)}</b></summary><Match data={r}/></details>)}
-          {!item.results.length&&<p className="muted">Awaiting additional findings.</p>}
+          {!item.results.length&&<p className="muted">{item.closed?"No findings were recorded before closure.":"Awaiting additional findings."}</p>}
+          <details className="manage-dossier"><summary>Manage Dossier</summary>
+            {item.role==="host"?<><p>{item.closed?"Reopening permits further submissions via the original invitation.":"Closure prevents further submissions but preserves the findings already recorded."}</p><div className="actions"><button className="subtle" disabled={busy} onClick={()=>manageDossier(item.code,item.closed?"reopen":"close")}>{item.closed?"Reopen Examination":"Close Examination"}</button><button className="subtle erase" disabled={busy} onClick={()=>setManagement({code:item.code,action:"delete"})}>Delete Examination</button></div></>:<><p>Remove this dossier from your own archive. The initiator's records and submitted findings will remain intact.</p><button className="subtle erase" disabled={busy} onClick={()=>setManagement({code:item.code,action:"remove"})}>Remove From My Archive</button></>}
+            {management?.code===item.code&&<section className="erasure-confirm" aria-label="Confirm removal"><h2>{management.action==="delete"?"A Matter of Permanent Erasure":"A Matter of Personal Filing"}</h2><p>{management.action==="delete"?"The Department wishes to remind you that the destruction of these records is irreversible. The invitation and all associated comparisons will be deleted for everyone. Whether the friendship itself is salvageable remains outside our jurisdiction.":"This dossier will disappear from your archive only. Your submitted ranking and the initiator's findings will remain on record."}</p><div className="actions"><button className="subtle" disabled={busy} onClick={()=>setManagement(null)}>Cancel</button><button className="subtle erase-confirm" disabled={busy} onClick={()=>manageDossier(item.code,management.action)}>{busy?"Processing…":management.action==="delete"?"Confirm Permanent Erasure":"Confirm Removal"}</button></div></section>}
+          </details>
         </article>)}
         <div className="recovery"><h2>Confidential: The Custody of Records</h2><p>No login means this browser holds your private access key. Save the private recovery link somewhere safe to restore your quizzes on another device or after clearing browser data. Anyone with it can see your quiz history. Do not share it with friends.</p><button className="subtle" onClick={()=>copy(origin+PATH+"#restore="+key,"Private recovery link copied. Keep it safe.")}>Copy private recovery link</button><details><summary>Show private recovery link</summary><input className="link" readOnly value={origin+PATH+"#restore="+key} onFocus={e=>e.target.select()}/></details></div>
       </section>}
@@ -179,6 +194,7 @@ export default function WesAnderson(){
       .cfq footer{border-top:3px double var(--wine);margin-top:36px;padding-top:13px;text-align:center}.cfq footer p{font:10px/1.7 'Trebuchet MS',Arial,sans-serif;letter-spacing:.65px;color:#715b4d}
       .cfq .sheet>section{animation:cfq-reveal .24s ease-out}@keyframes cfq-reveal{from{opacity:.4;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){.cfq *{animation:none!important;transition:none!important}}
       @media(max-width:480px){.cfq{padding:10px 8px 30px}.cfq .sheet{padding:20px 14px;outline-offset:-6px}.cfq header{grid-template-columns:1fr;gap:5px}.cfq header:before{display:none}.cfq .wordmark,.cfq .archive-nav{grid-column:1;justify-self:center}.cfq .edition{font-size:8px;letter-spacing:.5px;margin-bottom:22px}.cfq .filmrow{grid-template-columns:57px minmax(0,1fr) 57px;gap:5px;padding:6px}.cfq .rankrow{grid-template-columns:69px minmax(0,1fr) 69px;gap:4px;padding:6px}.cfq .controls{gap:2px}.cfq .controls button{min-width:21px;padding:4px 2px}.cfq .film b,.cfq .choose b{font-size:14px}.cfq .skip{font-size:9px}.cfq .primary{padding:14px 26px}.cfq .chapter{margin-bottom:18px}}
+      .cfq .dossier-status{display:table;margin:12px auto 18px;padding:6px 12px;border:1px solid currentColor;font:700 10px/1.5 'Trebuchet MS',Arial,sans-serif;letter-spacing:1px;text-align:center;color:#405e43}.cfq .dossier-status.is-closed{color:#793d3c;background:#f0d9cf}.cfq .manage-dossier{border-top:3px double var(--rule)!important;text-align:center}.cfq .manage-dossier>summary{padding:7px;font-weight:700;color:var(--wine);letter-spacing:.6px}.cfq .manage-dossier p{font-size:14px;max-width:460px}.cfq .erase{color:#943f3a;border-color:#943f3a}.cfq .erasure-confirm{border:3px double #943f3a;padding:16px;margin-top:16px;background:#f0d9cf;text-align:center}.cfq .erasure-confirm h2{font-size:24px}.cfq .erase-confirm{background:#793d3c;color:#fff5df;border-color:#793d3c}.cfq .erase-confirm:not(:disabled):hover{background:#5c2a2c}
 `}</style>
   </main>
 }
